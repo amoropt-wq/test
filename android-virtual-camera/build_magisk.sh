@@ -8,11 +8,10 @@ MAGISK_DIR="${ROOT_DIR}/magisk-module"
 ABI="arm64-v8a"
 API_LEVEL="${API_LEVEL:-29}"
 
+SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 NDK_DIR="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}"
-if [[ -z "${NDK_DIR}" ]]; then
-  if [[ -n "${ANDROID_SDK_ROOT:-}" && -d "${ANDROID_SDK_ROOT}/ndk" ]]; then
-    NDK_DIR="$(find "${ANDROID_SDK_ROOT}/ndk" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -n 1)"
-  fi
+if [[ -z "${NDK_DIR}" && -n "${SDK_DIR}" && -d "${SDK_DIR}/ndk" ]]; then
+  NDK_DIR="$(find "${SDK_DIR}/ndk" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -n 1)"
 fi
 
 if [[ -z "${NDK_DIR}" || ! -f "${NDK_DIR}/build/cmake/android.toolchain.cmake" ]]; then

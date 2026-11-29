@@ -16,3 +16,6 @@
 local.properties
 .env
 debug.keystore
+/android-virtual-camera/build/
+/android-virtual-camera/out/
+/android-virtual-camera/magisk-module/system/lib64/libvirtualcamera.so

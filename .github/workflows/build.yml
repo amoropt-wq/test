@@ -1,0 +1,86 @@
+name: Build Android Virtual Camera & VirtuCam
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-magisk-module:
+    name: Build NDK & Magisk Zip (arm64-v8a)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK, CMake & Ninja
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+          sudo apt-get update
+          sudo apt-get install -y ninja-build zip
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "${ANDROID_HOME}/cmake/3.22.1/bin" >> "$GITHUB_PATH"
+
+      - name: Build libvirtualcamera.so and package Magisk zip
+        run: |
+          cd android-virtual-camera
+          chmod +x build_magisk.sh
+          ./build_magisk.sh
+
+      - name: Upload Magisk Module Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-virtual-camera-magisk
+          path: android-virtual-camera/out/android-virtual-camera-magisk.zip
+          if-no-files-found: error
+
+  build-companion-apk:
+    name: Build & Test VirtuCam Companion APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Restore debug keystore
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          else
+            keytool -genkeypair -v -keystore debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Run unit tests
+        run: gradle :app:testDebugUnitTest --tests com.example.ExampleUnitTest --no-daemon
+
+      - name: Build Debug APK
+        run: gradle :app:assembleDebug --no-daemon
+
+      - name: Upload VirtuCam Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtucam-companion-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

@@ -1,6 +1,8 @@
 #include "CameraStreamInjector.h"
 #include "YuvFrameConverter.h"
 
+#include <algorithm>
+#include <android/hardware_buffer.h>
 #include <dlfcn.h>
 
 namespace vcam {

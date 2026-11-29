@@ -1,0 +1,10 @@
+# SELinux rules untuk akses konfigurasi dan media stream virtual camera
+allow cameraserver system_file file { read open getattr map execute }
+allow cameraserver shell_data_file dir { search read open getattr }
+allow cameraserver shell_data_file file { read open getattr map }
+allow hal_camera_default shell_data_file dir { search read open getattr }
+allow hal_camera_default shell_data_file file { read open getattr map }
+allow untrusted_app shell_data_file file { read open getattr map }
+allow untrusted_app system_file file { read open getattr map }
+allow cameraserver mediaserver_service service_manager { find }
+allow cameraserver mediametrics_service service_manager { find }

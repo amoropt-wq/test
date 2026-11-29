@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "video_path": "/data/local/tmp/virtual_cam.mp4",
+  "loop": true,
+  "mirror": false,
+  "flip_vertical": false,
+  "rotation_deg": 0,
+  "scale_mode": "crop",
+  "target_fps": 30,
+  "target_width": 1280,
+  "target_height": 720,
+  "yuv_format": "NV21",
+  "log_verbose": false
+}

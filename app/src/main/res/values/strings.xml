@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">VirtuCam</string>
+    <string name="section_stream_injection">Virtual Stream Injection</string>
+    <string name="section_yuv_transforms">Frame Geometry &amp; YUV Output</string>
+</resources>

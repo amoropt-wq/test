@@ -1,0 +1,6 @@
+id=android_virtual_camera
+name=Android Virtual Camera
+version=v1.0.0
+versionCode=100
+author=VirtuCam
+description=Native NDK virtual camera frame injector (AMediaCodec + YUV converter + PLT/GOT hook engine) configurable via virtual_cam_config.json.
